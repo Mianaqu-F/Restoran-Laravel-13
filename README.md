@@ -175,17 +175,3 @@ resources/views/         # Blade (pelanggan, Filament, Livewire)
 database/migrations/
 ```
 
----
-
-## Pengembangan Lanjutan
-
-- Aplikasi mobile (Flutter / PWA) dengan lapisan REST API (Sanctum).
-- Midtrans **webhook** sebagai pelengkap polling untuk deployment online.
-- Queue worker dan Reverb sebagai service di server produksi.
-- Grafik dasbor (jam ramai, metode pembayaran, menu terlaris), shift staf, dan program loyalitas.
-
----
-
-## Lisensi
-
-Tentukan lisensi proyek ini (misalnya MIT) dan tambahkan file `LICENSE`.
