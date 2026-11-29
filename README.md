@@ -2,7 +2,6 @@
 
 Sistem manajemen restoran berbasis web: pelanggan memesan lewat **QR code di meja**, dapur dan bar menyiapkan pesanan **per menu**, kasir menerima pembayaran (tunai, transfer, **QRIS otomatis via Midtrans**), dan pemilik mengelola menu, stok, reservasi, promo, serta ulasan dari satu panel admin. Semua tampil **realtime**.
 
-> Proyek pembelajaran/portofolio. Pembayaran QRIS berjalan di **Midtrans Sandbox** (bukan uang sungguhan).
 
 ---
 
