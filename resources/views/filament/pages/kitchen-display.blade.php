@@ -134,7 +134,7 @@
                                     </ul>
 
                                     <x-filament::button
-                                        wire:click="advanceItems(@js($card['ids']))"
+                                        wire:click="advanceItems([{{ implode(',', $card['ids']) }}])"
                                         :color="$column['color']"
                                         size="lg"
                                         style="width: 100%;"

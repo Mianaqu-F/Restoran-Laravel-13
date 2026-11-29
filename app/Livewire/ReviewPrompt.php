@@ -29,6 +29,14 @@ class ReviewPrompt extends Component
             $bill = null;
         }
 
+        if ($bill) {
+            $table = DiningTable::find($this->table);
+
+            if ($table && \App\Models\Review::existsForSession($table)) {
+                $bill = null;
+            }
+        }
+
         return view('livewire.review-prompt', ['bill' => $bill]);
     }
 

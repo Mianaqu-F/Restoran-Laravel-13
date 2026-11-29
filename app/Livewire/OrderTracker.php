@@ -43,7 +43,7 @@ class OrderTracker extends Component
                 ->where('dining_table_id', $this->tableId)
                 ->where('created_at', '>=', $since)
                 ->where('status', '!=', OrderStatus::Cancelled->value)
-                ->with(['items', 'bill'])
+                ->with(['items.menuItem.category', 'bill'])
                 ->orderBy('id')
                 ->get();
 

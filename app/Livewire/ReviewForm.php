@@ -6,6 +6,7 @@ use App\Models\Bill;
 use App\Models\Review;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Livewire\Attributes\Computed;
 
 #[Layout('layouts.customer')]
 
@@ -32,6 +33,18 @@ class ReviewForm extends Component
             array_map('trim', explode(',', $this->comment)),
             fn ($part) => $part !== ''
         ));
+    }
+
+    #[Computed]
+    public function tableUrl(): ?string
+    {
+        $table = $this->bill->diningTable ?? null;
+
+        if (! $table) {
+            return null;
+        }
+
+        return route('customer.menu', $table->qr_token);
     }
 
     public function toggleTag(string $tag): void

@@ -26,6 +26,13 @@
                     <p class="mx-auto mt-2 max-w-xs text-sm text-stone-500">
                         Masukanmu sangat membantu kami menjadi lebih baik. Sampai jumpa lagi di meja kami!
                     </p>
+                    @if ($this->tableUrl)
+                        <a href="{{ $this->tableUrl }}"
+                        class="mt-6 flex w-full items-center justify-center rounded-2xl bg-orange-500 px-5 py-3.5 text-sm font-bold text-white shadow-[0_4px_14px_rgba(234,88,12,0.35)] transition active:scale-[0.98]">
+                            Kembali ke meja
+                        </a>
+                        <p class="mt-2 text-xs text-stone-400">Lihat status pesanan atau tambah menu lagi.</p>
+                    @endif
                 </div>
             @else
                 {{-- ============ Bintang ============ --}}

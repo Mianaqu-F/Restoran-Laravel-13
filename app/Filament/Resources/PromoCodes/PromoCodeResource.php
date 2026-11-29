@@ -184,6 +184,7 @@ class PromoCodeResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->poll('5s')
             ->defaultSort('id', 'desc')
             ->recordUrl(null)
             ->recordAction(null)
@@ -223,7 +224,9 @@ class PromoCodeResource extends Resource
                     ->color(fn (string $state) => $state === 'Aktif' ? 'success' : 'gray'),
 
                 ToggleColumn::make('is_active')
-                    ->label('Aktif'),
+                    ->label('Aktif')
+                    ->state(fn (PromoCode $record) => $record->is_active && ! $record->isExpired())
+                    ->disabled(fn (PromoCode $record) => $record->isExpired()),
             ])
             ->recordActions([
                 EditAction::make()

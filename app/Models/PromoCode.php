@@ -85,11 +85,25 @@ class PromoCode extends Model
         return 'Rp ' . number_format($this->value, 0, ',', '.');
     }
 
+    public function isExpired(): bool
+    {
+        return $this->ends_on !== null && today()->gt($this->ends_on);
+    }
+
+    public static function deactivateExpired(): int
+    {
+        return static::query()
+            ->where('is_active', true)
+            ->whereNotNull('ends_on')
+            ->whereDate('ends_on', '<', today())
+            ->update(['is_active' => false]);
+    }
+
     public function statusLabel(): string
     {
         return match (true) {
+            $this->isExpired() => 'Kedaluwarsa',
             ! $this->is_active => 'Nonaktif',
-            $this->ends_on && today()->gt($this->ends_on) => 'Kedaluwarsa',
             $this->starts_on && today()->lt($this->starts_on) => 'Belum mulai',
             $this->usage_limit !== null && $this->used_count >= $this->usage_limit => 'Habis dipakai',
             default => 'Aktif',

@@ -8,9 +8,12 @@ use App\Models\Bill;
 use App\Services\MidtransQris;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
+use Filament\Forms\Components\Checkbox;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Support\RawJs;
+use Livewire\Component;
 
 class PayBillAction
 {
@@ -19,9 +22,9 @@ class PayBillAction
         return ActionGroup::make([
             self::cash(),
             PayQrisAction::make(),
-            self::manual(PaymentMethod::Transfer, 'payTransfer', 'Transfer bank', 'heroicon-m-building-library'),
+            self::transfer(),
             self::manual(PaymentMethod::Qris, 'payQrisManual', 'QRIS (manual)', 'heroicon-m-qr-code')
-                ->visible(fn ($record) => self::payable($record) && blank(config('midtrans.server_key'))),
+                ->visible(fn (Bill $record) => self::payable($record) && blank(config('midtrans.server_key'))),
         ])
             ->label('Terima pembayaran')
             ->icon('heroicon-m-banknotes')
@@ -29,7 +32,7 @@ class PayBillAction
             ->button();
     }
 
-    protected static function payable($record): bool
+    protected static function payable(Bill $record): bool
     {
         return $record->payment_status === PaymentStatus::Unpaid && $record->total > 0;
     }
@@ -39,9 +42,9 @@ class PayBillAction
         return Action::make($name)
             ->label($label)
             ->icon($icon)
-            ->visible(fn ($record) => self::payable($record))
-            ->modalHeading(fn ($record) => $label . ' ' . $record->code)
-            ->modalDescription(fn ($record) => 'Total tagihan: Rp ' . number_format((int) $record->total, 0, ',', '.'))
+            ->visible(fn (Bill $record) => self::payable($record))
+            ->modalHeading(fn (Bill $record) => $label . ' · Rp ' . number_format((int) $record->total, 0, ',', '.'))
+            ->modalDescription(fn (Bill $record) => 'Tagihan ' . $record->code)
             ->modalSubmitActionLabel('Konfirmasi pembayaran');
     }
 
@@ -57,8 +60,43 @@ class PayBillAction
                     ->inputMode('numeric')
                     ->required(),
             ])
-            ->action(function (array $data, $record, $action, $livewire) {
+            ->action(function (array $data, Bill $record, $action, $livewire) {
                 self::settle($record, PaymentMethod::Cash, (int) $data['amount_received'], null, $action, $livewire);
+            });
+    }
+
+    public static function transfer(): Action
+    {
+        return self::base('payTransfer', 'Transfer bank', 'heroicon-m-building-library')
+            ->modalDescription(fn (Bill $record) => 'Tagihan ' . $record->code)
+            ->schema([
+                Select::make('bank')
+                    ->label('Bank pengirim')
+                    ->options([
+                        'BCA' => 'BCA',
+                        'BNI' => 'BNI',
+                        'BRI' => 'BRI',
+                        'Mandiri' => 'Mandiri',
+                        'BSI' => 'BSI',
+                        'CIMB Niaga' => 'CIMB Niaga',
+                        'Lainnya' => 'Lainnya',
+                    ])
+                    ->required(),
+
+                TextInput::make('reference')
+                    ->label('Nomor referensi / nama pengirim')
+                    ->required()
+                    ->maxLength(80),
+
+                Checkbox::make('checked')
+                    ->label('Saya sudah memastikan dana masuk di mutasi rekening')
+                    ->accepted()
+                    ->validationMessages(['accepted' => 'Centang dulu setelah mengecek mutasi.']),
+            ])
+            ->action(function (array $data, Bill $record, $action, $livewire) {
+                $reference = $data['bank'] . ' · ' . trim($data['reference']);
+
+                self::settle($record, PaymentMethod::Transfer, null, $reference, $action, $livewire);
             });
     }
 
@@ -70,12 +108,12 @@ class PayBillAction
                     ->label('No. referensi (opsional)')
                     ->maxLength(100),
             ])
-            ->action(function (array $data, $record, $action, $livewire) use ($method) {
+            ->action(function (array $data, Bill $record, $action, $livewire) use ($method) {
                 self::settle($record, $method, null, $data['payment_reference'] ?? null, $action, $livewire);
             });
     }
 
-    protected static function settle($record, PaymentMethod $method, ?int $received, ?string $reference, $action, $livewire): void
+    protected static function settle(Bill $record, PaymentMethod $method, ?int $received, ?string $reference, Action $action, Component $livewire): void
     {
         $bill = Bill::query()->findOrFail($record->getKey());
         $bill->recalculate();
@@ -111,6 +149,10 @@ class PayBillAction
 
         if ($method === PaymentMethod::Cash) {
             $notif->body('Kembalian: Rp ' . number_format($bill->change_amount, 0, ',', '.'));
+        }
+
+        if ($method === PaymentMethod::Transfer && $reference) {
+            $notif->body($reference);
         }
 
         $notif->send();

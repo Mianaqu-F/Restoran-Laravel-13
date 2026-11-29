@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\DiningTable;
 
 class Review extends Model
 {
@@ -26,4 +27,16 @@ class Review extends Model
     {
         return $this->belongsTo(Bill::class);
     }
+
+    public static function existsForSession(DiningTable $table): bool
+    {
+        $since = $table->occupied_at ?? now()->subHours(12);
+
+        return static::query()
+            ->whereHas('bill', fn ($q) => $q
+                ->where('dining_table_id', $table->id)
+                ->where('created_at', '>=', $since))
+            ->exists();
+    }
+
 }
