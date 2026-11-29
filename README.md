@@ -177,16 +177,6 @@ database/migrations/
 
 ---
 
-## Tangkapan Layar
-
-> Tambahkan gambar ke folder `docs/screenshots/` lalu tautkan di sini.
-
-| Menu pelanggan | Layar Dapur | Kasir |
-|---|---|---|
-| ![menu](docs/screenshots/menu.png) | ![dapur](docs/screenshots/dapur.png) | ![kasir](docs/screenshots/kasir.png) |
-
----
-
 ## Pengembangan Lanjutan
 
 - Aplikasi mobile (Flutter / PWA) dengan lapisan REST API (Sanctum).
