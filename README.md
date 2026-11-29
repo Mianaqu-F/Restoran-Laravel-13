@@ -114,7 +114,6 @@ MIDTRANS_CLIENT_KEY=
 MIDTRANS_IS_PRODUCTION=false
 ```
 
-> **Peringatan:** jangan pernah meng-commit file `.env` atau menempel Server Key di kode atau screenshot. Kalau tidak sengaja bocor, buat ulang key di dashboard Midtrans.
 
 ---
 
